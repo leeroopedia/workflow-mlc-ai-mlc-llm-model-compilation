@@ -1,0 +1,93 @@
+# MLC LLM Model Compilation - Default Configuration
+#
+# This configuration defines the default settings for the compilation
+# pipeline. Override individual parameters via CLI flags.
+
+# Model settings
+model:
+  # Path to model directory or HuggingFace URL
+  # Examples:
+  #   path: "./models/Llama-3-8B-Instruct"
+  #   path: "HF://meta-llama/Llama-3-8B-Instruct"
+  path: null
+
+  # Model architecture type (auto-detected from config.json if null)
+  # Supported: llama, mistral, gemma, qwen2, phi3, mixtral, gpt2, etc.
+  type: null
+
+  # Conversation template for chat formatting
+  # Common templates: llama-3, chatml, mistral_default, gemma_instruction
+  conv_template: null
+
+# Quantization settings
+quantization:
+  # Quantization mode
+  # Common modes:
+  #   q4f16_1  - 4-bit group quantization, float16 compute (recommended)
+  #   q4f32_1  - 4-bit group quantization, float32 compute (CPU)
+  #   q3f16_1  - 3-bit group quantization (aggressive compression)
+  #   q0f16    - No quantization, float16 (maximum quality)
+  mode: "q4f16_1"
+
+  # Device used for quantization computation
+  device: "auto"
+
+  # Source weight format (auto-detected if "auto")
+  source_format: "auto"
+
+# Compilation settings
+compilation:
+  # Target platform: cuda, metal, vulkan, rocm, webgpu, ios, android
+  target: "cuda"
+
+  # Optimization level and flags
+  # Format: "O{level}" or "O{level};flag=value;..."
+  # Examples:
+  #   "O2"                      - Default optimizations
+  #   "O2;flashinfer=1"         - Enable FlashInfer attention
+  #   "O2;cublas_gemm=0"        - Disable cuBLAS GEMM
+  opt: "O2"
+
+  # System library prefix (required for static linking: iOS, Android, WebAssembly)
+  system_lib_prefix: null
+
+# Context and memory settings
+context:
+  # Override context window size (null = use model default)
+  window_size: null
+
+  # Sliding window attention size (null = disabled)
+  sliding_window_size: null
+
+  # Prefill chunk size (null = auto, typically min(context_window, 8192))
+  prefill_chunk_size: null
+
+  # Attention sink tokens for StreamingLLM (null = disabled)
+  attention_sink_size: null
+
+# Parallelism settings
+parallel:
+  # Tensor parallel shards for multi-GPU (null = single GPU)
+  tensor_parallel_shards: null
+
+  # Maximum batch size for serving
+  max_batch_size: 80
+
+# Output settings
+output:
+  # Output directory for all artifacts
+  dir: "./dist"
+
+  # Dump intermediate IR for debugging (null = disabled)
+  debug_dump: null
+
+# Validation settings
+validation:
+  # Run validation after compilation
+  enabled: true
+
+  # Run test inference during validation (requires mlc-llm installed)
+  run_inference: false
+
+  # Test prompt for inference validation
+  test_prompt: "Hello, how are you?"
